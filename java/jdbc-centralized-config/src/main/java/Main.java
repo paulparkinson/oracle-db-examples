@@ -19,7 +19,16 @@ public class Main {
     }
 
     public static void main(String[] args) {
-        System.setProperty("ORACLE_URL", Provider.BUILT_IN_FILE_CONFIG);
+        String configuredUrl = System.getProperty("ORACLE_URL");
+        if (configuredUrl == null || configuredUrl.isBlank()) {
+            configuredUrl = System.getenv("ORACLE_URL");
+        }
+        boolean usingDefault = configuredUrl == null || configuredUrl.isBlank();
+        if (usingDefault) {
+            configuredUrl = Provider.BUILT_IN_FILE_CONFIG;
+        }
+        System.setProperty("ORACLE_URL", configuredUrl);
+        System.out.println("Using JDBC URL from " + (usingDefault ? "the built-in file-provider default" : "ORACLE_URL configuration"));
         dbConfig = DatabaseConfig.get();
         runConnectionTest();
 
